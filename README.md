@@ -9,7 +9,7 @@ con otro departamento y con su provincia.
 
 ![El informe: mapa por departamento con el detalle del departamento elegido y los cinco de mayor rinde](docs/captura.png)
 
-Es también un **ejemplo de cómo construir una aplicación sobre [Argentina Data MCP](https://argentinadata.mymcps.dev/?ref=coyuntura-agricola)**,
+Es también un **ejemplo de cómo construir una aplicación sobre [Argentina Data MCP](https://argdata.com.ar/?ref=coyuntura-agricola)**,
 un servidor MCP con datos públicos argentinos. Esta app no tiene backend propio ni guarda datos: cada
 número de la página es una consulta en vivo a las tools del MCP, hecha con la cuenta del visitante.
 
