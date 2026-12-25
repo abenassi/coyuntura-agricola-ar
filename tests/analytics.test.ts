@@ -17,7 +17,7 @@ async function cargarEn(hostname: string) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("analytics", () => {
-  test("en localhost (o en un fork) no manda nada", async () => {
+  test("en localhost (o en una copia) no manda nada", async () => {
     const { modulo, sendBeacon, fetch } = await cargarEn("localhost");
     modulo.cultivoElegido("maiz");
     expect(sendBeacon).not.toHaveBeenCalled();

@@ -121,21 +121,43 @@ npm run e2e        # el informe en un navegador, con el MCP simulado desde respu
 npm run verificar  # tipos + tests + build
 ```
 
-## Publicar tu propia versión (fork)
+## Hacé la tuya
 
-1. Forkeá el repo y en *Settings → Pages* elegí **GitHub Actions** como origen.
-2. Registrá tu sitio como cliente OAuth del MCP y copiá el `client_id` que imprime en `src/config.ts`:
+**Este repo es una plantilla.** No hay que cargar ninguna clave ni configurar ningún secreto: cada
+visitante entra con su cuenta.
+
+1. En GitHub, apretá **Use this template → Create a new repository**. Dejalo público: con el plan
+   gratuito, GitHub Pages sólo publica repos públicos.
+2. En tu repo, en *Settings → Pages → Source*, elegí **GitHub Actions**. Si la primera corrida del
+   workflow quedó en rojo, es porque faltaba esto.
+3. Cloná tu repo y registrá tu sitio en Argentina Data. Es un solo comando, con la URL donde va a
+   quedar publicado:
    ```bash
-   npm run registrar-cliente -- --redirect https://<tu-usuario>.github.io/coyuntura-agricola-ar/ --redirect http://localhost:5173/
+   npm install
+   npm run registrar-cliente -- --redirect https://<tu-usuario>.github.io/<tu-repo>/ --nombre "<nombre de tu sitio>"
    ```
-3. Borrá `public/CNAME` y hacé push a `main`: el workflow testea, compila y publica en
-   `https://<tu-usuario>.github.io/coyuntura-agricola-ar/`. Si querés un dominio propio, configuralo en
-   *Settings → Pages → Custom domain* (cuando Pages publica desde Actions, el archivo `CNAME` no alcanza) y
-   registrá esa URL con `registrar-cliente`.
+   Registra la dirección de tu sitio (y `http://localhost:5173/`, para probarlo en tu máquina) y
+   guarda el `client_id` en `src/config.ts`. El nombre es el que va a leer el visitante cuando autorice
+   el ingreso. No pide cuenta. Sin este paso el ingreso no funciona:
+   el `client_id` que viene en el repo sólo vuelve a `agro.mymcps.dev` y a `localhost`.
+4. Borrá `public/CNAME`, que es el dominio de este sitio, y en `src/config.ts` cambiá `URL_REPO` por
+   la dirección de tu repo.
+5. Commiteá y hacé push a `main`: el workflow testea, compila y publica en
+   `https://<tu-usuario>.github.io/<tu-repo>/`.
 
-No hay que configurar ningún secret. La pantalla de autorización del MCP va a mostrar una advertencia
-("No reconocemos ese destino") para tu dominio: es la protección contra phishing para apps que el MCP
-no conoce, y está bien que aparezca.
+Si después le ponés un dominio propio, configuralo en *Settings → Pages → Custom domain* (cuando
+Pages publica desde Actions, el archivo `CNAME` no alcanza) y volvé a correr `registrar-cliente` con
+esa URL y el mismo `--nombre`. Commiteá y pusheá el `src/config.ts` que cambia: hasta entonces, el ingreso no funciona en el
+dominio nuevo.
+
+El `client_id` **no es una clave**: dice a qué sitio volver después del ingreso y no da acceso a
+nada, por eso va commiteado. Tu API key de Argentina Data, en cambio, no va en ningún archivo de este
+repo ni en el navegador, y este sitio no la necesita. Si querés un sitio que use tu propia clave sin
+exponerla, partí de la [calculadora de inflación](#el-otro-modelo-que-pague-el-autor).
+
+La pantalla de autorización va a mostrar un aviso con tu dominio («Vas a conectar Argentina Data con
+`<tu-usuario>.github.io`…»): es la protección contra phishing para apps que Argentina Data no conoce,
+y está bien que aparezca.
 
 ## Cómo está organizado
 
@@ -175,11 +197,11 @@ Ver [docs/decisiones/0003](docs/decisiones/0003-geometria-de-departamentos.md).
 El sitio cuenta qué secciones se abren, qué cultivos, campañas y filtros se eligen, en qué
 departamentos del mapa se hace clic y cuándo alguien se queda sin consultas. Los eventos van al
 mismo MCP, sin cookies y sin guardar la IP: el visitante se cuenta con un hash que rota cada 30 días.
-Un fork no manda nada: sólo emite desde `agro.mymcps.dev`. Ver [`src/analytics.ts`](src/analytics.ts).
+Una copia no manda nada: sólo emite desde `agro.mymcps.dev`. Ver [`src/analytics.ts`](src/analytics.ts).
 
 Además, el sitio publicado pasa por el proxy de Cloudflare, que agrega su Web Analytics (visitas,
 páginas, países, rendimiento; sin cookies). Es la única excepción a "sólo scripts propios" en la
-política de contenido. En un fork servido desde GitHub Pages no aparece.
+política de contenido. En una copia servida desde GitHub Pages no aparece.
 
 ## Límites del dato
 

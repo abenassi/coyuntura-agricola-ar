@@ -7,8 +7,8 @@
  * identificador que pone este código es el de la sesión, en sessionStorage, que muere al cerrar
  * la pestaña.
  *
- * SI FORKEASTE ESTE REPO: no manda nada. Sólo se emite desde HOST_PRODUCCION (src/config.ts);
- * cualquier otro hostname, localhost incluido, es un no-op. Para medir tu fork necesitás tu
+ * SI COPIASTE ESTE REPO: no manda nada. Sólo se emite desde HOST_PRODUCCION (src/config.ts);
+ * cualquier otro hostname, localhost incluido, es un no-op. Para medir tu copia necesitás tu
  * propio backend de eventos: el del MCP sólo acepta los sitios que tiene en su lista.
  */
 

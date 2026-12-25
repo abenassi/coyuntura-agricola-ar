@@ -1,17 +1,25 @@
 /**
- * Registra este sitio como cliente OAuth público de Argentina Data MCP y muestra su client_id.
+ * Registra este sitio como cliente OAuth público de Argentina Data MCP y guarda su client_id en
+ * src/config.ts.
  *
- * Se corre una vez por despliegue, con cada URL desde la que el sitio va a recibir la vuelta del
- * login (la página misma). Para desarrollo local sumá http://localhost:5173/:
+ * Se corre una vez por despliegue, con la URL donde va a quedar publicado el sitio (es también la
+ * de vuelta del login). La de desarrollo local, http://localhost:5173/, se suma sola:
  *
- *   npm run registrar-cliente -- --redirect https://usuario.github.io/coyuntura-agricola-ar/ --redirect http://localhost:5173/
+ *   npm run registrar-cliente -- --redirect https://usuario.github.io/mi-informe/ --nombre "Mi informe"
  *
- * Después copiá el client_id en src/config.ts. No es un secreto: el MCP sólo vuelve a las URLs
- * registradas acá, así que nadie puede usar tu client_id para mandar visitantes a otro sitio.
- * Usa el registro dinámico de clientes de OAuth (RFC 7591); no hace falta cuenta ni key.
+ * El nombre es el que lee el visitante en la pantalla de autorización.
+ *
+ * El client_id no es un secreto y va commiteado: el MCP sólo vuelve a las URLs registradas acá, así
+ * que nadie puede usarlo para mandar visitantes a otro sitio. Usa el registro dinámico de clientes
+ * de OAuth (RFC 7591); no hace falta cuenta ni key.
  */
 
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { MCP_BASE } from "../src/config";
+import { conClientId, urlsDeVuelta } from "./config-cliente";
+
+const RUTA_CONFIG = fileURLToPath(new URL("../src/config.ts", import.meta.url));
 
 const redirects: string[] = [];
 let nombre = "Coyuntura agrícola";
@@ -22,7 +30,15 @@ for (let i = 0; i < args.length; i++) {
 }
 
 if (!redirects.length) {
-  console.error("Falta al menos un --redirect, por ejemplo: --redirect https://usuario.github.io/coyuntura-agricola-ar/");
+  console.error("Falta al menos un --redirect, por ejemplo: --redirect https://usuario.github.io/mi-informe/");
+  process.exit(1);
+}
+
+let urls: string[];
+try {
+  urls = urlsDeVuelta(redirects);
+} catch (e: unknown) {
+  console.error((e as Error).message);
   process.exit(1);
 }
 
@@ -31,7 +47,7 @@ const respuesta = await fetch(`${MCP_BASE}/register`, {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
     client_name: nombre,
-    redirect_uris: redirects,
+    redirect_uris: urls,
     token_endpoint_auth_method: "none",
     grant_types: ["authorization_code"],
     response_types: ["code"],
@@ -46,5 +62,6 @@ if (!respuesta.ok || !cuerpo.client_id) {
 }
 
 console.log(`client_id: ${cuerpo.client_id}`);
-console.log(`URLs de vuelta: ${redirects.join(", ")}`);
-console.log("Copialo en CLIENT_ID de src/config.ts.");
+console.log(`URLs de vuelta: ${urls.join(", ")}`);
+await writeFile(RUTA_CONFIG, conClientId(await readFile(RUTA_CONFIG, "utf8"), cuerpo.client_id));
+console.log("Guardado en CLIENT_ID de src/config.ts. Commitealo: no es un secreto.");

@@ -1,8 +1,8 @@
 /**
  * Todo lo que cambia entre un despliegue y otro está en este archivo.
  *
- * SI FORKEASTE ESTE REPO: corré `npm run registrar-cliente -- --redirect https://<tu-usuario>.github.io/<repo>/`
- * y pegá acá el `client_id` que imprime. No es un secreto: identifica a tu sitio ante el MCP
+ * SI COPIASTE ESTE REPO: corré `npm run registrar-cliente -- --redirect https://<tu-usuario>.github.io/<repo>/ --nombre "<tu sitio>"`,
+ * que registra tu sitio y guarda acá su `client_id`. No es un secreto: identifica a tu sitio ante el MCP
  * (para que la pantalla de autorización sepa a qué URL volver), no te da acceso a nada.
  * El acceso lo pone cada visitante, que entra con su propia cuenta.
  */
@@ -19,7 +19,7 @@ export const CLIENT_ID = "404368eb-a735-4fb7-82ee-27220f4d9e5a";
 /** Nombre del sitio en las métricas del MCP. Sólo se emite desde HOST_PRODUCCION. */
 export const SITIO_ANALYTICS = "coyuntura-agricola";
 
-/** Único hostname que manda métricas. Un fork o localhost no manda nada. */
+/** Único hostname que manda métricas. Una copia o localhost no manda nada. */
 export const HOST_PRODUCCION = "agro.mymcps.dev";
 
 /** Agregado a cada link a Argentina Data, para saber cuánta gente llega desde acá. */
